@@ -19,10 +19,21 @@ Master a level, then move up one. That's how you keep getting stronger with noth
 <details>
 <summary>How to use the ladders</summary>
 
+### Reps rule: start, add reps, move up
+
+1. **Find your starting level.** In each ladder, pick the hardest exercise you can do for **at least 5 clean reps**. Fewer than 5? Go one level down. Easily more than 8? Go one level up.
+2. **Do 3 sets, and end each set 1 rep early.** Stop a set when you could still do about one more good rep, or as soon as your form slips. Don't grind to failure: even sets like 7-7-7 beat 8-6-5.
+3. **Add reps every session.** Try to beat last time by at least 1 rep in at least one set. For example: 5-5-5 → 6-5-5 → 6-6-5 → 6-6-6, and so on.
+4. **Move up when you hit the target.** When you reach the level's **Move up when** target with good form (usually **3×8**), tick the level. The next level becomes current: start it at whatever you can manage, usually about 3×5, and go back to step 2.
+5. **New level too hard?** If you can't get 5 reps on it, stay on the previous level and use the tips under *Stuck between two levels* below until you can.
+
+### Holds rule
+
+The same idea, measured in seconds. Start with the hardest hold you can keep for **10 seconds** with good form. Do 3 holds and add a few seconds each session. At **3×30s**, move up. Exception: the dip support hold, which you build to **3×60s**.
+
+### Other tips
+
 - **Track your progress:** Tick a level when you reach its "Move up when" target, and the next level becomes your current one. Tap **My current** at the top to see only your current exercises. Progress is saved in this browser on this device.
-- **Reps rule:** Do the hardest exercise you can manage for **3 sets of 5–8 reps**. Add reps each session. At **3×8 with good form**, move to the next level and restart at 3×5.
-- **Holds rule:** One set = a 10–30s hold. Move up at **3×30s**. Exception: dip support hold, which you build to **60s**.
-- **Effort:** Stop about 1 rep short of failure (7-7-7, not 8-6-5).
 - **Rest:** About 3 minutes between sets of the same exercise. If you pair two exercises, rest 90s after each set.
 - **Tempo:** 1s down, no pause, push up with explosive intent.
 - **Rep ranges:** Muscle growth is similar anywhere from about 5 to 30 reps when sets are hard. Heavier loading (lower reps) builds more strength. So use 5–8 reps for the main ladders and 8–20 for legs, core and accessories.
