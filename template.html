@@ -18,8 +18,8 @@
 <meta name="apple-mobile-web-app-title" content="BW Ladders">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>
-  // Apply the saved tier filter before first paint (no flash of unfiltered rows).
-  try { var t = localStorage.getItem('bwl-filter'); if (/^[biae]$/.test(t)) document.documentElement.dataset.filter = t; } catch (e) {}
+  // Open the last-used view before first paint (no flash of the other view).
+  try { if (localStorage.getItem('bwl-view') === 'current') document.documentElement.dataset.view = 'current'; } catch (e) {}
 </script>
 <style>
 :root {
@@ -30,21 +30,29 @@
   --text: #1d2026;
   --muted: #5b6270;
   --border: #e1e3e8;
+  --border-strong: #c4c8d0;
   --link: #1f5fd1;
   --row-hover: #f6f8fb;
   --code-bg: #eef0f3;
   --shadow: 0 1px 2px rgba(16, 20, 28, .06), 0 8px 24px rgba(16, 20, 28, .06);
+
+  --accent: #1f5fd1;
+  --accent-soft: rgba(31, 95, 209, .16);
+  --current-bg: #eef4ff;
+  --done: #23874c;
+  --callout-bg: #eaf6ef;
 
   --bar-bg: #15181e;
   --bar-text: #f2f3f5;
   --bar-muted: #a7adb8;
   --bar-line: rgba(255, 255, 255, .14);
 
-  --b: #1a6b3c; --b-bg: #e1f3e8; --b-dot: #3fb56f;
-  --i: #1f58c4; --i-bg: #e3ecfc; --i-dot: #4d86e8;
-  --a: #96500f; --a-bg: #fbecdc; --a-dot: #ec9445;
-  --e: #b02c2c; --e-bg: #fbe3e3; --e-dot: #e35d5d;
+  --b: #1a6b3c; --b-bg: #e1f3e8;
+  --i: #1f58c4; --i-bg: #e3ecfc;
+  --a: #96500f; --a-bg: #fbecdc;
+  --e: #b02c2c; --e-bg: #fbe3e3;
   --all: #4a5160; --all-bg: #eceef1;
+  --acc: #6a3fb0; --acc-bg: #f0e9fb;
 
   --radius: 12px;
   --bar-h: 104px;
@@ -58,17 +66,24 @@
     --text: #e6e8eb;
     --muted: #9aa1ad;
     --border: #2a2f39;
+    --border-strong: #454c59;
     --link: #82b1ff;
     --row-hover: #1b1f27;
     --code-bg: #1f232b;
     --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
-    --bar-bg: #15181e;
+
+    --accent: #6ea2ff;
+    --accent-soft: rgba(110, 162, 255, .22);
+    --current-bg: #18233a;
+    --done: #3fb56f;
+    --callout-bg: #14261c;
 
     --b: #74d6a0; --b-bg: rgba(63, 181, 111, .16);
     --i: #93b9ff; --i-bg: rgba(77, 134, 232, .18);
     --a: #f6b77d; --a-bg: rgba(236, 148, 69, .16);
     --e: #f59e9e; --e-bg: rgba(227, 93, 93, .18);
     --all: #c3c8d0; --all-bg: rgba(255, 255, 255, .08);
+    --acc: #cdb2f7; --acc-bg: rgba(150, 110, 230, .18);
   }
 }
 
@@ -90,6 +105,7 @@ a:hover { text-decoration-thickness: 2px; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .skip { position: absolute; left: 12px; top: -48px; z-index: 50; background: var(--surface); color: var(--text); padding: .5rem .8rem; border-radius: 8px; box-shadow: var(--shadow); }
 .skip:focus { top: calc(env(safe-area-inset-top) + 12px); }
+.link-btn { appearance: none; border: 0; background: none; padding: 0; font: inherit; color: var(--link); text-decoration: underline; text-underline-offset: .18em; cursor: pointer; }
 
 /* ---------- Top bar */
 .topbar {
@@ -105,20 +121,16 @@ a:hover { text-decoration-thickness: 2px; }
 }
 .brand { display: flex; align-items: center; gap: .55rem; color: inherit; text-decoration: none; font-weight: 700; letter-spacing: -.01em; }
 .brand img { width: 30px; height: 30px; border-radius: 8px; display: block; }
-.filter { display: flex; align-items: center; gap: .35rem; margin-left: auto; }
-.filter-label { color: var(--bar-muted); font-size: .82rem; margin-right: .2rem; }
-.chip {
-  appearance: none; font: inherit; font-size: .85rem; line-height: 1;
-  display: inline-flex; align-items: center; gap: .4rem;
-  min-height: 34px; padding: 0 .75rem;
+.views { display: flex; gap: 2px; margin-left: auto; padding: 3px; border: 1px solid var(--bar-line); border-radius: 999px; }
+.view-btn {
+  appearance: none; font: inherit; font-size: .88rem; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+  min-height: 32px; padding: 0 .95rem; border: 0; border-radius: 999px; cursor: pointer;
   color: var(--bar-text); background: transparent;
-  border: 1px solid var(--bar-line); border-radius: 999px; cursor: pointer;
 }
-.chip:hover { border-color: rgba(255, 255, 255, .35); }
-.chip[aria-pressed="true"] { background: var(--bar-text); color: var(--bar-bg); border-color: transparent; font-weight: 600; }
-.chip .dot { width: .6rem; height: .6rem; border-radius: 50%; background: var(--dot); flex: none; }
-.chip-b { --dot: var(--b-dot); } .chip-i { --dot: var(--i-dot); } .chip-a { --dot: var(--a-dot); } .chip-e { --dot: var(--e-dot); }
-.chip .short { display: none; }
+.view-btn:hover { background: rgba(255, 255, 255, .08); }
+.view-btn[aria-pressed="true"] { background: var(--bar-text); color: var(--bar-bg); font-weight: 600; }
+.view-btn svg { width: 15px; height: 15px; }
 .install-btn {
   appearance: none; font: inherit; font-size: .85rem; font-weight: 600;
   display: inline-flex; align-items: center; gap: .4rem;
@@ -129,12 +141,9 @@ a:hover { text-decoration-thickness: 2px; }
 .install-btn[hidden] { display: none; }
 @media (max-width: 760px) {
   .install-btn { margin-left: auto; }
-  .filter { order: 3; flex-basis: 100%; margin-left: 0; justify-content: space-between; }
-  .chip { padding: 0 .6rem; flex: 1 1 0; justify-content: center; }
-  .chip .full { display: none; }
-  .chip .short { display: inline; }
+  .views { order: 3; flex-basis: 100%; margin-left: 0; }
+  .view-btn { flex: 1 1 0; }
 }
-@media (max-width: 380px) { .filter-label { display: none; } }
 
 /* ---------- Layout */
 .layout {
@@ -153,6 +162,14 @@ a:hover { text-decoration-thickness: 2px; }
 }
 main { min-width: 0; max-width: 940px; padding: 1.75rem 0 3rem; }
 
+/* Views: "Full guide" shows the article, "My current" shows only current exercises. */
+html:not([data-view="current"]) #current-view { display: none; }
+html[data-view="current"] #content,
+html[data-view="current"] .toc-mobile,
+html[data-view="current"] .toc-side { display: none; }
+html[data-view="current"] .layout { grid-template-columns: minmax(0, 1fr); }
+html[data-view="current"] main { margin: 0 auto; width: 100%; max-width: 1040px; }
+
 /* ---------- Table of contents */
 .toc-title { margin: 0 0 .5rem; font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .toc { list-style: none; margin: 0; padding: 0; font-size: .9rem; }
@@ -166,9 +183,13 @@ main { min-width: 0; max-width: 940px; padding: 1.75rem 0 3rem; }
 .toc-mobile { margin: 0 0 1.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
 .toc-mobile summary { cursor: pointer; padding: .8rem 1rem; font-weight: 600; list-style: none; display: flex; justify-content: space-between; align-items: center; }
 .toc-mobile summary::-webkit-details-marker { display: none; }
-.toc-mobile summary::after { content: ""; width: .55rem; height: .55rem; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg) translateY(-2px); transition: transform .2s; }
-.toc-mobile[open] summary::after { transform: rotate(-135deg) translateY(-2px); }
 .toc-mobile .toc { padding: 0 .5rem .6rem; }
+.chevron-after::after, .toc-mobile summary::after, details.box > summary::after {
+  content: ""; flex: none; width: .55rem; height: .55rem;
+  border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted);
+  transform: rotate(45deg) translateY(-2px); transition: transform .2s;
+}
+.toc-mobile[open] summary::after, details.box[open] > summary::after { transform: rotate(-135deg) translateY(-2px); }
 
 /* ---------- Content */
 #content > :first-child { margin-top: 0; }
@@ -189,8 +210,23 @@ strong { font-weight: 650; }
 code { font: .9em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--code-bg); padding: .1em .35em; border-radius: 5px; }
 pre { background: var(--code-bg); padding: 1rem; border-radius: var(--radius); overflow-x: auto; }
 pre code { background: none; padding: 0; }
-blockquote { margin: 1rem 0; padding: .25rem 1rem; border-left: 3px solid var(--border); color: var(--muted); }
+blockquote {
+  margin: 1.25rem 0; padding: .85rem 1.1rem;
+  background: var(--callout-bg); border-left: 4px solid var(--done); border-radius: 0 var(--radius) var(--radius) 0;
+}
+blockquote p { margin: 0; }
 img { max-width: 100%; height: auto; }
+
+/* Collapsible box (How to use the ladders) */
+details.box { margin: 1.75rem 0 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+details.box > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .95rem 1.15rem; border-radius: var(--radius); }
+details.box > summary::-webkit-details-marker { display: none; }
+details.box > summary:hover { background: var(--row-hover); }
+details.box > summary h2 { margin: 0; font-size: 1.2rem; }
+details.box[open] > summary { border-bottom: 1px solid var(--border); border-radius: var(--radius) var(--radius) 0 0; }
+.box-body { padding: .4rem 1.15rem 1.15rem; }
+.box-body h3 { margin-top: 1.75rem; }
+.box-body .table-wrap { box-shadow: none; }
 
 /* Video / image links */
 a.video-link, a.image-link { white-space: nowrap; }
@@ -207,6 +243,7 @@ a.image-link { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2
   margin: 1rem 0 1.5rem; overflow-x: auto;
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
 }
+.table-wrap:has(> .tbl-accessory) { border-style: dashed; border-color: var(--border-strong); box-shadow: none; }
 table { width: 100%; border-collapse: collapse; font-size: .94rem; }
 th, td { padding: .62rem .85rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); }
 thead th {
@@ -217,6 +254,7 @@ tbody tr:last-child td { border-bottom: 0; }
 tbody tr:hover { background: var(--row-hover); }
 th.col-lvl, td.col-lvl { width: 3.2rem; text-align: center; color: var(--muted); font-variant-numeric: tabular-nums; }
 th.col-tier, td.col-tier { width: 3.6rem; text-align: center; }
+th.col-check, td.col-check { width: 2.9rem; padding-right: 0; text-align: center; }
 td.col-main { font-weight: 600; }
 .tier {
   display: inline-grid; place-items: center; min-width: 1.7rem; height: 1.7rem; padding: 0 .45rem;
@@ -227,16 +265,51 @@ td.col-main { font-weight: 600; }
 .tier-i { background: var(--i-bg); color: var(--i); }
 .tier-a { background: var(--a-bg); color: var(--a); }
 .tier-e { background: var(--e-bg); color: var(--e); }
+.acc-tag {
+  display: inline-flex; align-items: center; padding: .2rem .6rem; border-radius: 999px;
+  background: var(--acc-bg); color: var(--acc); font-size: .8rem; font-weight: 650; line-height: 1.3;
+}
 
-/* Tier filter: hide rows of other tiers (rows marked "All" or without a tier stay). */
-html[data-filter="b"] .tbl-tiered tbody tr[data-tier]:not([data-tier="b"]):not([data-tier="all"]),
-html[data-filter="i"] .tbl-tiered tbody tr[data-tier]:not([data-tier="i"]):not([data-tier="all"]),
-html[data-filter="a"] .tbl-tiered tbody tr[data-tier]:not([data-tier="a"]):not([data-tier="all"]),
-html[data-filter="e"] .tbl-tiered tbody tr[data-tier]:not([data-tier="e"]):not([data-tier="all"]) { display: none; }
+/* Progress: tick boxes and row states */
+.check {
+  appearance: none; position: relative; width: 26px; height: 26px; padding: 0; margin-top: -1px;
+  display: inline-grid; place-items: center; cursor: pointer;
+  border: 2px solid var(--border-strong); border-radius: 50%; background: var(--surface); color: #fff;
+  transition: background-color .15s, border-color .15s, box-shadow .15s;
+}
+.check::before { content: ""; position: absolute; inset: -9px; } /* bigger touch target */
+.check::after {
+  content: ""; width: 13px; height: 13px; background: currentColor; opacity: 0;
+  -webkit-mask: var(--tick) center / contain no-repeat; mask: var(--tick) center / contain no-repeat;
+}
+.check:hover { border-color: var(--accent); }
+:root { --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12.5 10 18 19.5 6.5'/%3E%3C/svg%3E"); }
+tr[data-state="done"] .check { background: var(--done); border-color: var(--done); }
+tr[data-state="done"] .check::after { opacity: 1; }
+tr[data-state="done"] td:not(.col-check) { color: var(--muted); }
+tr[data-state="done"] .tier { opacity: .65; }
+tr[data-state="current"] { background: var(--current-bg); }
+tbody tr[data-state="current"]:hover { background: var(--current-bg); }
+tr[data-state="current"] td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+tr[data-state="current"] .check { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.current-pill { display: none; }
+tr[data-state="current"] .current-pill {
+  display: inline-block; margin-left: .35rem; padding: .12rem .5rem; vertical-align: .08em;
+  border-radius: 999px; background: var(--accent); color: #fff;
+  font-size: .68rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; line-height: 1.4;
+}
+@media (prefers-color-scheme: dark) { tr[data-state="current"] .current-pill { color: #0e1014; } }
+.ladder-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .85rem; margin: 1rem 0 -.35rem; font-size: .85rem; color: var(--muted); }
+.ladder-meta .ladder-reset[hidden] { display: none; }
+.bar { height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.bar > span { display: block; height: 100%; width: 0; background: var(--done); border-radius: inherit; transition: width .3s ease; }
+.ladder-meta .bar { flex: 0 1 160px; min-width: 100px; }
+@keyframes flash { from { box-shadow: 0 0 0 4px var(--accent-soft); } to { box-shadow: 0 0 0 4px transparent; } }
+tr.flash td { animation: flash 1.6s ease-out; }
 
 /* Phones: wide tables become stacked cards. */
 @media (max-width: 640px) {
-  .cards-wrap { background: none; border: 0; box-shadow: none; overflow: visible; border-radius: 0; }
+  .cards-wrap { background: none; border: 0 !important; box-shadow: none; overflow: visible; border-radius: 0; }
   .tbl-cards, .tbl-cards tbody { display: block; }
   .tbl-cards thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .tbl-cards tr {
@@ -244,12 +317,17 @@ html[data-filter="e"] .tbl-tiered tbody tr[data-tier]:not([data-tier="e"]):not([
     margin: 0 0 .65rem; padding: .8rem .9rem;
     background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
   }
+  .tbl-accessory tr { border-style: dashed; border-color: var(--border-strong); box-shadow: none; }
   .tbl-cards tbody tr:hover { background: var(--surface); }
+  .tbl-cards tbody tr[data-state="current"], .tbl-cards tbody tr[data-state="current"]:hover { background: var(--current-bg); border-color: var(--accent); }
+  .tbl-cards tr[data-state="current"] td:first-child { box-shadow: none; }
   .tbl-cards td { display: block; flex: 1 1 100%; padding: 0; border: 0; text-align: left; width: auto; }
-  .tbl-cards td.col-lvl, .tbl-cards td.col-tier { flex: 0 0 auto; }
+  .tbl-cards td.col-check, .tbl-cards td.col-lvl, .tbl-cards td.col-tier, .tbl-cards td.col-acc { flex: 0 0 auto; }
+  .tbl-cards td.col-check { display: flex; }
+  .tbl-cards td.col-check.is-blank { display: none; }
   .tbl-cards td.col-lvl { font-size: .78rem; font-weight: 600; background: var(--surface-2); border-radius: 999px; padding: .2rem .55rem; color: var(--muted); }
   .tbl-cards td.col-lvl::before { content: "Lvl "; }
-  .tbl-cards td.col-main { flex: 1 1 0; min-width: 55%; font-size: 1rem; line-height: 1.35; }
+  .tbl-cards td.col-main { flex: 1 1 0; min-width: 50%; font-size: 1rem; line-height: 1.35; }
   .tbl-cards td.col-field {
     display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: .75rem;
     font-size: .92rem; padding-top: .45rem; border-top: 1px solid var(--border);
@@ -257,7 +335,42 @@ html[data-filter="e"] .tbl-tiered tbody tr[data-tier]:not([data-tier="e"]):not([
   .tbl-cards td.col-field::before { content: attr(data-label); color: var(--muted); font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding-top: .2rem; }
   .tbl-cards td.is-empty { display: none; }
   .tbl-cards a.video-link, .tbl-cards a.image-link { white-space: normal; }
+  .acc-tag::before { content: "Accessory\00a0·\00a0"; white-space: pre; }
 }
+
+/* ---------- My current exercises */
+.cv-head h1 { margin-bottom: .4rem; }
+.cv-lead { color: var(--muted); margin: 0 0 1rem; }
+.cv-warmup { display: inline-flex; align-items: center; gap: .4rem; font-weight: 600; }
+.cv-warmup[hidden] { display: none; }
+.cv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 1rem; margin-top: 1.5rem; }
+.cv-card {
+  display: flex; flex-direction: column; gap: .7rem; padding: 1rem 1.1rem 1.05rem;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow);
+}
+.cv-card.is-complete { background: var(--callout-bg); }
+.cv-top { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; }
+.cv-kicker { margin: 0; color: var(--muted); font-size: .8rem; font-weight: 600; line-height: 1.35; }
+.cv-count { flex: none; color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
+.cv-name { margin: 0; font-size: 1.12rem; line-height: 1.3; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .5rem; }
+.cv-lvl { font-size: .74rem; font-weight: 600; background: var(--surface-2); color: var(--muted); border-radius: 999px; padding: .2rem .55rem; }
+.cv-fields { margin: 0; display: grid; gap: .45rem; font-size: .92rem; }
+.cv-fields > div { display: grid; grid-template-columns: 7.25rem minmax(0, 1fr); gap: .75rem; }
+.cv-fields dt { color: var(--muted); font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding-top: .2rem; }
+.cv-fields dd { margin: 0; }
+.cv-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin-top: auto; padding-top: .3rem; }
+.btn {
+  appearance: none; font: inherit; font-size: .9rem; font-weight: 600; line-height: 1;
+  display: inline-flex; align-items: center; gap: .4rem; min-height: 38px; padding: 0 1rem;
+  border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); cursor: pointer; text-decoration: none;
+}
+.btn:hover { border-color: var(--accent); }
+.btn svg { width: 16px; height: 16px; }
+.btn-primary { background: var(--done); border-color: var(--done); color: #fff; }
+.btn-primary:hover { filter: brightness(1.08); border-color: var(--done); }
+@media (prefers-color-scheme: dark) { .btn-primary { color: #0e1014; } }
+.btn-link { border: 0; padding: 0 .2rem; background: none; color: var(--link); font-weight: 600; }
+.cv-foot { margin-top: 2rem; color: var(--muted); font-size: .88rem; }
 
 /* ---------- Footer */
 .site-foot { margin-top: 3.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border); color: var(--muted); font-size: .88rem; display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; justify-content: space-between; }
@@ -307,31 +420,34 @@ dialog.media::backdrop { background: rgba(8, 10, 14, .72); backdrop-filter: blur
 
 /* ---------- Print */
 @media print {
-  .topbar, .toc-side, .toc-mobile, .ios-hint, dialog, h2 .anchor, .skip { display: none !important; }
+  .topbar, .toc-side, .toc-mobile, .ios-hint, dialog, h2 .anchor, .skip, #current-view, .ladder-meta { display: none !important; }
+  html[data-view="current"] #content { display: block !important; }
   .layout { display: block; padding: 0; }
   main { max-width: none; padding: 0; }
   body { background: #fff; color: #000; font-size: 11pt; }
+  details.box > .box-body { display: block; }
   .table-wrap { box-shadow: none; border-color: #ccc; overflow: visible; }
   tr { break-inside: avoid; }
   h2 { break-after: avoid; }
   a { color: inherit; }
-  html[data-filter] .tbl-tiered tbody tr { display: table-row !important; }
 }
 </style>
 </head>
 <body id="top">
-<a class="skip" href="#content">Skip to content</a>
+<a class="skip" href="#main">Skip to content</a>
 
 <header class="topbar">
   <div class="topbar-inner">
     <a class="brand" href="#top"><img src="icons/icon.svg" alt="" width="30" height="30"><span>BW Ladders</span></a>
-    <div class="filter" role="group" aria-label="Show exercises for tier">
-      <span class="filter-label">Tier</span>
-      <button type="button" class="chip" data-tier="all" aria-pressed="true">All</button>
-      <button type="button" class="chip chip-b" data-tier="b" aria-pressed="false" title="Beginner"><span class="dot"></span><span class="full">Beginner</span><span class="short" aria-hidden="true">B</span></button>
-      <button type="button" class="chip chip-i" data-tier="i" aria-pressed="false" title="Intermediate"><span class="dot"></span><span class="full">Intermediate</span><span class="short" aria-hidden="true">I</span></button>
-      <button type="button" class="chip chip-a" data-tier="a" aria-pressed="false" title="Advanced"><span class="dot"></span><span class="full">Advanced</span><span class="short" aria-hidden="true">A</span></button>
-      <button type="button" class="chip chip-e" data-tier="e" aria-pressed="false" title="Elite"><span class="dot"></span><span class="full">Elite</span><span class="short" aria-hidden="true">E</span></button>
+    <div class="views" role="group" aria-label="View">
+      <button type="button" class="view-btn" data-view="guide" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/></svg>
+        Full guide
+      </button>
+      <button type="button" class="view-btn" data-view="current" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/></svg>
+        My current
+      </button>
     </div>
     <button type="button" class="install-btn" id="install-btn" hidden>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
@@ -346,7 +462,17 @@ dialog.media::backdrop { background: rgba(8, 10, 14, .72); backdrop-filter: blur
     {{TOC}}
   </nav>
 
-  <main>
+  <main id="main">
+    <section id="current-view" aria-labelledby="cv-title">
+      <div class="cv-head">
+        <h1 id="cv-title">My current exercises</h1>
+        <p class="cv-lead">Your current level in every ladder. When you reach a level's target, mark it done and the next level becomes current. Progress is saved in this browser on this device.</p>
+        <a class="cv-warmup" id="cv-warmup" href="#top" data-goto hidden>Start with the warm-up →</a>
+      </div>
+      <div class="cv-grid" id="cv-list"></div>
+      <p class="cv-foot"><button type="button" class="link-btn" id="cv-reset">Reset all progress</button></p>
+    </section>
+
     <details class="toc-mobile">
       <summary>Contents</summary>
       <nav aria-label="Contents">{{TOC}}</nav>
@@ -396,6 +522,7 @@ dialog.media::backdrop { background: rgba(8, 10, 14, .72); backdrop-filter: blur
     get(key) { try { return localStorage.getItem(key); } catch { return null; } },
     set(key, value) { try { localStorage.setItem(key, value); } catch {} },
   };
+  const stripNumber = (text) => text.replace(/^(\d+|[A-Z])\.\s+/, '');
 
   // Keep --bar-h equal to the sticky top bar's height (it wraps to two rows on phones).
   const bar = document.querySelector('.topbar');
@@ -403,22 +530,23 @@ dialog.media::backdrop { background: rgba(8, 10, 14, .72); backdrop-filter: blur
   syncBar();
   if ('ResizeObserver' in window) new ResizeObserver(syncBar).observe(bar);
 
-  // ---- Tier filter
-  const chips = [...document.querySelectorAll('.chip[data-tier]')];
-  const setFilter = (tier, save) => {
-    if (tier === 'all') delete root.dataset.filter;
-    else root.dataset.filter = tier;
-    chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.tier === tier)));
-    if (save) store.set('bwl-filter', tier);
+  // Open a collapsed box before jumping to something inside it.
+  const reveal = (el) => {
+    const box = el && el.closest('details');
+    if (box && !box.open) box.open = true;
   };
-  chips.forEach((c) => c.addEventListener('click', () => setFilter(c.dataset.tier, true)));
-  setFilter(root.dataset.filter || 'all', false);
+  const jumpTo = (el, block = 'start') => {
+    if (!el) return;
+    reveal(el);
+    requestAnimationFrame(() => el.scrollIntoView({ block }));
+  };
 
   // ---- Contents: highlight the current section, close the mobile menu after a jump
   const headings = [...document.querySelectorAll('#content h2[id]')];
   const tocLinks = [...document.querySelectorAll('.toc a')];
   let current = null;
   const updateActive = () => {
+    if (root.dataset.view === 'current') return;
     const line = bar.offsetHeight + 90;
     let active = headings[0];
     for (const h of headings) {
@@ -438,6 +566,214 @@ dialog.media::backdrop { background: rgba(8, 10, 14, .72); backdrop-filter: blur
   updateActive();
   document.querySelectorAll('.toc-mobile a').forEach((a) =>
     a.addEventListener('click', () => { a.closest('details').open = false; }));
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (a && a.hash.length > 1) reveal(document.getElementById(decodeURIComponent(a.hash.slice(1))));
+  });
+  if (location.hash) reveal(document.getElementById(decodeURIComponent(location.hash.slice(1))));
+
+  // ---- Progress (saved per ladder: the last level marked done)
+  const PROGRESS_KEY = 'bwl-progress-v1';
+  let progress = {};
+  const loadProgress = () => {
+    try { progress = JSON.parse(store.get(PROGRESS_KEY) || '{}') || {}; } catch { progress = {}; }
+  };
+  loadProgress();
+
+  const ladders = [...document.querySelectorAll('table[data-ladder]')].map((table) => {
+    const ladder = {
+      key: table.dataset.ladder,
+      table,
+      steps: [...table.querySelectorAll('tbody tr[data-step]')],
+      group: table.dataset.group,
+      sub: table.dataset.sub || '',
+      meta: document.createElement('div'),
+    };
+    ladder.meta.className = 'ladder-meta';
+    ladder.meta.innerHTML =
+      '<div class="bar" aria-hidden="true"><span></span></div><span class="ladder-count"></span>' +
+      '<button type="button" class="link-btn ladder-reset">Reset</button>';
+    table.closest('.table-wrap').before(ladder.meta);
+    ladder.steps.forEach((row, i) => {
+      row.querySelector('button.check').addEventListener('click', () => {
+        // Ticking a level marks it and every level before it as done; unticking reopens it.
+        setDone(ladder, i < doneCount(ladder) ? i : i + 1);
+      });
+    });
+    ladder.meta.querySelector('.ladder-reset').addEventListener('click', () => {
+      if (confirm(`Reset progress for "${labelFor(ladder)}"?`)) setDone(ladder, 0);
+    });
+    return ladder;
+  });
+
+  const labelFor = (l) => stripNumber(l.sub || l.group);
+  const kickerFor = (l) => (l.sub ? `${l.group} · ${stripNumber(l.sub)}` : l.group);
+  const doneCount = (l) => {
+    const key = progress[l.key];
+    return key ? l.steps.findIndex((row) => row.dataset.step === key) + 1 : 0;
+  };
+
+  function setDone(l, n, focusAfter) {
+    n = Math.max(0, Math.min(n, l.steps.length));
+    if (n) progress[l.key] = l.steps[n - 1].dataset.step;
+    else delete progress[l.key];
+    store.set(PROGRESS_KEY, JSON.stringify(progress));
+    paint(l);
+    if (root.dataset.view === 'current') renderCurrent(focusAfter ? l.key : null);
+  }
+
+  function paint(l) {
+    const n = doneCount(l);
+    const total = l.steps.length;
+    l.steps.forEach((row, i) => {
+      const state = i < n ? 'done' : i === n ? 'current' : 'todo';
+      row.dataset.state = state;
+      const btn = row.querySelector('button.check');
+      const name = row.dataset.name || `Level ${i + 1}`;
+      btn.setAttribute('aria-pressed', String(state === 'done'));
+      btn.querySelector('.sr-only').textContent = `Done: ${name}`;
+      btn.title = state === 'done' ? 'Done. Click to mark as not done' : i > n ? 'Mark this and the levels before it as done' : 'Mark as done';
+    });
+    l.meta.querySelector('.bar > span').style.width = `${total ? (n / total) * 100 : 0}%`;
+    l.meta.querySelector('.ladder-count').textContent =
+      n >= total ? `All ${total} levels done` : `${n} of ${total} levels done`;
+    l.meta.querySelector('.ladder-reset').hidden = n === 0;
+  }
+  ladders.forEach(paint);
+
+  addEventListener('storage', (e) => {
+    if (e.key !== PROGRESS_KEY) return;
+    loadProgress();
+    ladders.forEach(paint);
+    if (root.dataset.view === 'current') renderCurrent();
+  });
+
+  // ---- "My current" view: one card per ladder with the current level
+  const cvList = document.getElementById('cv-list');
+  const el = (tag, cls, text) => {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+  };
+  const CHECK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5 10 18 19.5 6.5"/></svg>';
+
+  function cardFor(l) {
+    const n = doneCount(l);
+    const total = l.steps.length;
+    const row = l.steps[n];
+    const card = el('article', `cv-card${row ? '' : ' is-complete'}`);
+    card.dataset.ladder = l.key;
+    card.dataset.kicker = kickerFor(l);
+
+    const top = el('div', 'cv-top');
+    top.append(el('p', 'cv-kicker', kickerFor(l)), el('span', 'cv-count', `${n}/${total} done`));
+    const progressBar = el('div', 'bar');
+    progressBar.append(el('span'));
+    progressBar.firstChild.style.width = `${total ? (n / total) * 100 : 0}%`;
+    card.append(top, progressBar);
+
+    const name = el('h2', 'cv-name');
+    const actions = el('div', 'cv-actions');
+    if (row) {
+      card.dataset.exercise = row.dataset.name || '';
+      const cell = (cls) => row.querySelector(`td.${cls}`);
+      const lvl = cell('col-lvl');
+      if (lvl && lvl.textContent.trim()) name.append(el('span', 'cv-lvl', `Lvl ${lvl.textContent.trim()}`));
+      const tier = cell('col-tier')?.querySelector('.tier');
+      if (tier) name.append(tier.cloneNode(true));
+      name.append(document.createTextNode(row.dataset.name || ''));
+      card.append(name);
+
+      const fields = el('dl', 'cv-fields');
+      row.querySelectorAll('td.col-field:not(.is-empty)').forEach((td) => {
+        const item = el('div');
+        const dd = el('dd');
+        dd.append(...[...td.childNodes].map((node) => node.cloneNode(true)));
+        item.append(el('dt', null, td.dataset.label), dd);
+        fields.append(item);
+      });
+      if (fields.children.length) card.append(fields);
+
+      const done = el('button', 'btn btn-primary');
+      done.type = 'button';
+      done.innerHTML = `${CHECK_ICON}Mark done`;
+      done.addEventListener('click', () => setDone(l, n + 1, true));
+      actions.append(done);
+    } else {
+      name.textContent = `All ${total} levels done`;
+      card.append(name);
+    }
+    if (n > 0) {
+      const back = el('button', 'btn', 'Back a level');
+      back.type = 'button';
+      back.addEventListener('click', () => setDone(l, n - 1, true));
+      actions.append(back);
+    }
+    const full = el('a', 'btn btn-link', 'Full ladder →');
+    full.href = `#${l.table.dataset.anchor}`;
+    full.addEventListener('click', (e) => {
+      e.preventDefault();
+      setView('guide');
+      const target = l.steps[doneCount(l)] || l.table;
+      jumpTo(target, 'center');
+      if (target.tagName === 'TR') {
+        target.classList.remove('flash');
+        void target.offsetWidth;
+        target.classList.add('flash');
+      }
+    });
+    actions.append(full);
+    card.append(actions);
+    return card;
+  }
+
+  function renderCurrent(focusKey) {
+    cvList.replaceChildren(...ladders.map(cardFor));
+    if (focusKey) {
+      const card = cvList.querySelector(`.cv-card[data-ladder="${focusKey}"]`);
+      (card?.querySelector('.btn-primary') || card?.querySelector('.btn'))?.focus({ preventScroll: true });
+    }
+  }
+
+  document.getElementById('cv-reset').addEventListener('click', () => {
+    if (!confirm('Reset progress for every ladder?')) return;
+    progress = {};
+    store.set(PROGRESS_KEY, '{}');
+    ladders.forEach(paint);
+    renderCurrent();
+  });
+
+  const warmup = headings.find((h) => /^warm-up/i.test(h.dataset.title || ''));
+  const warmupLink = document.getElementById('cv-warmup');
+  if (warmup) {
+    warmupLink.hidden = false;
+    warmupLink.textContent = `Start with the ${warmup.dataset.title.replace(/^Warm-up/i, 'warm-up')} →`;
+    warmupLink.href = `#${warmup.id}`;
+  }
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[data-goto]');
+    if (!a) return;
+    e.preventDefault();
+    setView('guide');
+    jumpTo(document.getElementById(a.hash.slice(1)));
+  });
+
+  // ---- View switch (Full guide / My current)
+  const viewButtons = [...document.querySelectorAll('.view-btn')];
+  function setView(view, save = true) {
+    const changed = root.dataset.view !== view && !(view === 'guide' && !root.dataset.view);
+    if (view === 'current') root.dataset.view = 'current';
+    else delete root.dataset.view;
+    viewButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
+    if (view === 'current') renderCurrent();
+    if (save) store.set('bwl-view', view);
+    if (changed) scrollTo({ top: 0, behavior: 'instant' });
+    current = null;
+    updateActive();
+  }
+  viewButtons.forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
+  setView(root.dataset.view === 'current' ? 'current' : 'guide', false);
 
   // ---- Video & image popup
   const dlg = document.getElementById('media');
@@ -451,13 +787,19 @@ dialog.media::backdrop { background: rgba(8, 10, 14, .72); backdrop-filter: blur
   };
   const SITE = { youtube: 'YouTube', vimeo: 'Vimeo' };
 
-  // Popup title: the exercise in the same table row, otherwise the link text.
+  // Popup title: the exercise the link belongs to, otherwise the link text.
   const titleFor = (a) => {
-    const main = a.closest('tr')?.querySelector('td.col-main');
-    return (main && !main.contains(a) ? main.textContent : a.textContent).trim();
+    const card = a.closest('.cv-card');
+    if (card && card.dataset.exercise) return card.dataset.exercise;
+    const tr = a.closest('tr');
+    const main = tr && tr.querySelector('td.col-main');
+    if (tr && tr.dataset.name && !(main && main.contains(a))) return tr.dataset.name;
+    return a.textContent.trim();
   };
   // Popup kicker: the section the link sits in.
   const sectionFor = (a) => {
+    const card = a.closest('.cv-card');
+    if (card) return card.dataset.kicker;
     let n = a;
     while (n.parentElement && n.parentElement.id !== 'content') n = n.parentElement;
     while (n && n.tagName !== 'H2') n = n.previousElementSibling;

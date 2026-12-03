@@ -13,8 +13,11 @@ An installed app picks up the change the next time it opens with an internet con
 
 ### How the Markdown becomes the page
 
-- **Tables with a `Tier` column** (`B`, `I`, `A`, `E` or `All`) get colored badges and respond to the tier filter.
-- **Tables with 4 or more columns** turn into cards on phones. The `Exercise` (or `Pattern`, `Area`, `Skill`) column becomes the card title.
+- **Tables with a `Tier` column** (`B`, `I`, `A`, `E` or `All`) are *ladders*. They get colored badges, a tick box on each level and a progress bar. Progress is saved in the browser's local storage and keyed by the heading above the table (the number is ignored) plus the exercise name. If you rename a heading or exercise, that ladder's saved progress resets. Rows with `—` as the level (like *Tibialis raises*) are extras, not levels.
+- **Tables whose first column is `Accessory`** are optional extras for that muscle group. They're shown with a dashed border and an *Accessory* tag, and aren't tracked.
+- **Tables with 4 or more columns, or 3 with an `Exercise` column,** turn into cards on phones. The `Exercise` (or `Pattern`, `Area`, `Skill`, `Session`) column becomes the card title.
+- **A collapsible box:** wrap a section in `<details>`, `<summary>Title</summary>`, …, `</details>`. The summary becomes the box's heading and a Contents entry.
+- **My current** (top bar) shows one card per ladder with its current level. It's built automatically from the ladders.
 - **YouTube and Vimeo links** open in a popup player. A start time in the link, like `?t=1m15s` or `#t=26s`, is kept. Direct image links (`.jpg`, `.png`) open in the same popup.
 - **A line break inside a paragraph** is kept as a line break.
 

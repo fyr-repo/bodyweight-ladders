@@ -19,7 +19,7 @@ const PUBLIC = join(ROOT, 'public');
 const OUT = join(ROOT, 'dist');
 
 const TIERS = { b: 'Beginner', i: 'Intermediate', a: 'Advanced', e: 'Elite' };
-const MAIN_COLUMNS = ['exercise', 'pattern', 'area', 'skill'];
+const MAIN_COLUMNS = ['exercise', 'pattern', 'area', 'skill', 'session'];
 
 // ---------------------------------------------------------------- helpers
 
@@ -35,16 +35,20 @@ const plain = (html) =>
     .replace(/\s+/g, ' ')
     .trim();
 
+const slugBase = (text) =>
+  text
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9\s-]/g, ' ')
+    .trim()
+    .replace(/[\s-]+/g, '-') || 'section';
+const stripNumber = (text) => text.replace(/^(\d+|[A-Z])\.\s+/, '');
+const isEmptyValue = (v) => !v || v === '—' || v === '-';
+
 const usedSlugs = new Map();
 function slugify(text) {
-  const base =
-    text
-      .toLowerCase()
-      .normalize('NFKD')
-      .replace(/[̀-ͯ]/g, '')
-      .replace(/[^a-z0-9\s-]/g, ' ')
-      .trim()
-      .replace(/[\s-]+/g, '-') || 'section';
+  const base = slugBase(text);
   const n = usedSlugs.get(base) || 0;
   usedSlugs.set(base, n + 1);
   return n ? `${base}-${n}` : base;
@@ -149,7 +153,12 @@ function splitRow(line) {
   return cells;
 }
 
-function renderTable(headerLine, separatorLine, rowLines) {
+// A table is a *ladder* (progress can be tracked) when it has a Tier column.
+// A table whose first column is "Accessory" lists optional extras for that muscle group.
+const ladderKeys = new Set();
+let ladderCount = 0;
+
+function renderTable(headerLine, separatorLine, rowLines, ctx) {
   const headers = splitRow(headerLine).map(inline);
   const labels = headers.map(plain);
   const aligns = splitRow(separatorLine).map((c) =>
@@ -158,24 +167,64 @@ function renderTable(headerLine, separatorLine, rowLines) {
   const lower = labels.map((l) => l.toLowerCase());
   const lvlCol = lower.findIndex((l) => l === 'lvl' || l === 'level');
   const tierCol = lower.indexOf('tier');
+  const accCol = lower.indexOf('accessory');
   const mainCol = lower.findIndex((l) => MAIN_COLUMNS.includes(l));
-  const cards = labels.length >= 4;
+  const ladder = tierCol >= 0 && accCol < 0;
+  const cards = labels.length >= 4 || (mainCol >= 0 && labels.length >= 3);
 
   const role = (k) =>
-    k === lvlCol ? 'col-lvl' : k === tierCol ? 'col-tier' : k === mainCol ? 'col-main' : 'col-field';
+    k === lvlCol ? 'col-lvl'
+    : k === tierCol ? 'col-tier'
+    : k === accCol ? 'col-acc'
+    : k === mainCol ? 'col-main'
+    : 'col-field';
   const align = (k) => (aligns[k] ? ` style="text-align:${aligns[k]}"` : '');
 
-  const tableClass = ['tbl', cards && 'tbl-cards', tierCol >= 0 && 'tbl-tiered'].filter(Boolean).join(' ');
-  let html = `<div class="table-wrap${cards ? ' cards-wrap' : ''}"><table class="${tableClass}"><thead><tr>`;
+  let tableAttrs = '';
+  if (ladder) {
+    const heading = ctx.h3 || ctx.h2 || 'ladder';
+    let key = slugBase(stripNumber(heading));
+    while (ladderKeys.has(key)) key += '-2';
+    ladderKeys.add(key);
+    ladderCount++;
+    tableAttrs =
+      ` data-ladder="${key}" data-group="${attr(ctx.h2)}"` +
+      (ctx.h3 ? ` data-sub="${attr(ctx.h3)}"` : '') +
+      ` data-anchor="${ctx.h3Id || ctx.h2Id}"`;
+  }
+
+  const tableClass = ['tbl', cards && 'tbl-cards', ladder && 'tbl-ladder', accCol >= 0 && 'tbl-accessory']
+    .filter(Boolean)
+    .join(' ');
+  let html = `<div class="table-wrap${cards ? ' cards-wrap' : ''}"><table class="${tableClass}"${tableAttrs}><thead><tr>`;
+  if (ladder) html += '<th scope="col" class="col-check"><span class="sr-only">Done</span></th>';
   html += headers.map((h, k) => `<th scope="col" class="${role(k)}"${align(k)}>${h}</th>`).join('');
   html += '</tr></thead><tbody>';
 
-  for (const line of rowLines) {
+  const stepKeys = new Set();
+  rowLines.forEach((line, index) => {
     const cells = splitRow(line);
     const raw = (k) => (cells[k] ?? '').trim();
     const t = tierCol >= 0 ? raw(tierCol).toLowerCase() : '';
     const tier = TIERS[t] ? t : t === 'all' ? 'all' : '';
-    html += `<tr${tier ? ` data-tier="${tier}"` : ''}>`;
+    const name = mainCol >= 0 ? plain(inline(raw(mainCol))) : '';
+    // A step is a numbered level of the ladder; rows like "— | All | Tibialis raises" are extras.
+    const isStep = ladder && TIERS[tier] && !(lvlCol >= 0 && isEmptyValue(raw(lvlCol)));
+
+    let rowAttrs = tier ? ` data-tier="${tier}"` : '';
+    if (name) rowAttrs += ` data-name="${attr(name)}"`;
+    if (isStep) {
+      let key = name ? slugBase(name) : `level-${index + 1}`;
+      while (stepKeys.has(key)) key += '-2';
+      stepKeys.add(key);
+      rowAttrs += ` data-step="${key}"`;
+    }
+    html += `<tr${rowAttrs}>`;
+    if (ladder) {
+      html += isStep
+        ? '<td class="col-check"><button type="button" class="check" aria-pressed="false"><span class="sr-only"></span></button></td>'
+        : '<td class="col-check is-blank"></td>';
+    }
     labels.forEach((label, k) => {
       const value = raw(k);
       let content;
@@ -183,14 +232,19 @@ function renderTable(headerLine, separatorLine, rowLines) {
         content = `<span class="tier tier-${tier}" title="${TIERS[tier]}"><span aria-hidden="true">${tier.toUpperCase()}</span><span class="sr-only">${TIERS[tier]}</span></span>`;
       } else if (k === tierCol && tier === 'all') {
         content = '<span class="tier tier-all">All</span>';
+      } else if (k === accCol) {
+        content = `<span class="acc-tag">${inline(value)}</span>`;
       } else {
         content = inline(value);
+        if (k === mainCol && isStep) content += ' <span class="current-pill">Current</span>';
+        // One wrapper per value, so the phone card layout (label | value grid) keeps "video · guide" together.
+        if (role(k) === 'col-field') content = `<span class="v">${content}</span>`;
       }
-      const empty = !value || value === '—' || value === '-';
+      const empty = isEmptyValue(value);
       html += `<td class="${role(k)}${empty ? ' is-empty' : ''}" data-label="${attr(label)}"${align(k)}>${content}</td>`;
     });
     html += '</tr>';
-  }
+  });
   return `${html}</tbody></table></div>`;
 }
 
@@ -237,10 +291,24 @@ const isQuote = (l) => /^ {0,3}>/.test(l);
 const isList = (l) => LIST_ITEM.test(l);
 const isTableSep = (l) => l !== undefined && l.includes('-') && /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/.test(l);
 const isTableStart = (l, next) => l.includes('|') && isTableSep(next);
+// Collapsible boxes, written the GitHub way: <details> / <summary>Title</summary> / … / </details>
+const isHtmlBlock = (l) => /^ {0,3}<\/?(details|summary)\b/i.test(l);
 const startsBlock = (l, next) =>
-  isFence(l) || isHeading(l) || isHr(l) || isQuote(l) || isList(l) || isTableStart(l, next);
+  isFence(l) || isHeading(l) || isHr(l) || isQuote(l) || isList(l) || isTableStart(l, next) || isHtmlBlock(l);
 
 const doc = { title: '', description: '', toc: [] };
+// The headings a table sits under (used to name ladders).
+const ctx = { h2: '', h2Id: '', h3: '', h3Id: '' };
+
+function h2Html(text, html, id, anchor = true) {
+  doc.toc.push({ id, text });
+  ctx.h2 = text;
+  ctx.h2Id = id;
+  ctx.h3 = '';
+  ctx.h3Id = '';
+  const link = anchor ? `<a class="anchor" href="#${id}" aria-label="Link to this section">#</a>` : '';
+  return `<h2 id="${id}" data-title="${attr(text)}">${html}${link}</h2>`;
+}
 
 function parseBlocks(md) {
   const lines = md.replace(/\r\n?/g, '\n').replace(/\t/g, '    ').split('\n');
@@ -273,12 +341,32 @@ function parseBlocks(md) {
       const id = slugify(text);
       if (level === 1 && !doc.title) doc.title = text;
       if (level === 2) {
-        doc.toc.push({ id, text });
-        out.push(
-          `<h2 id="${id}" data-title="${attr(text)}">${html}<a class="anchor" href="#${id}" aria-label="Link to this section">#</a></h2>`,
-        );
+        out.push(h2Html(text, html, id));
       } else {
+        if (level === 3) {
+          ctx.h3 = text;
+          ctx.h3Id = id;
+        }
         out.push(`<h${level} id="${id}">${html}</h${level}>`);
+      }
+      i++;
+      continue;
+    }
+
+    if (isHtmlBlock(line)) {
+      const tag = line.trim();
+      const summary = /^<summary>(.*)<\/summary>$/i.exec(tag);
+      if (/^<details\b/i.test(tag)) {
+        out.push('<details class="box">');
+      } else if (summary) {
+        // The summary becomes the box's section heading (and a contents entry).
+        const html = inline(summary[1]);
+        const text = plain(html);
+        out.push(`<summary>${h2Html(text, html, slugify(text), false)}</summary><div class="box-body">`);
+      } else if (/^<\/details>/i.test(tag)) {
+        out.push('</div></details>');
+      } else {
+        out.push(tag);
       }
       i++;
       continue;
@@ -296,7 +384,7 @@ function parseBlocks(md) {
       const rows = [];
       i += 2;
       while (i < lines.length && !isBlank(lines[i]) && lines[i].includes('|')) rows.push(lines[i++]);
-      out.push(renderTable(header, sep, rows));
+      out.push(renderTable(header, sep, rows, ctx));
       continue;
     }
 
@@ -364,7 +452,14 @@ const swTemplate = readFileSync(SW_TEMPLATE, 'utf8');
 const manifest = readFileSync(join(PUBLIC, 'manifest.webmanifest'), 'utf8');
 
 const content = parseBlocks(markdown);
-const version = createHash('sha256').update(markdown).update(template).update(swTemplate).update(manifest).digest('hex').slice(0, 10);
+const version = createHash('sha256')
+  .update(readFileSync(fileURLToPath(import.meta.url))) // this build script
+  .update(markdown)
+  .update(template)
+  .update(swTemplate)
+  .update(manifest)
+  .digest('hex')
+  .slice(0, 10);
 const description = doc.description.length > 200 ? `${doc.description.slice(0, 197).trimEnd()}…` : doc.description;
 const updated = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
@@ -388,7 +483,8 @@ writeFileSync(join(OUT, 'sw.js'), sw);
 
 const count = (kind) => media.filter((m) => m.kind === kind).length;
 console.log(
-  `Built dist/ (version ${version}): ${doc.toc.length} sections, ${(content.match(/<table/g) || []).length} tables, ` +
+  `Built dist/ (version ${version}): ${doc.toc.length} sections, ${(content.match(/<table/g) || []).length} tables ` +
+    `(${ladderCount} ladders), ` +
     `${media.length} links (${count('video')} videos, ${count('image')} images).`,
 );
 
