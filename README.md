@@ -17,6 +17,7 @@ An installed app picks up the change the next time it opens with an internet con
 - **Tables whose first column is `Accessory`** are optional extras for that muscle group. They're shown with a dashed border and an *Accessory* tag, and aren't tracked.
 - **Tables with 4 or more columns, or 3 with an `Exercise` column,** turn into cards on phones. The `Exercise` (or `Pattern`, `Area`, `Skill`, `Session`) column becomes the card title.
 - **A collapsible box:** wrap a section in `<details>`, `<summary>Title</summary>`, …, `</details>`. The summary becomes the box's heading and a Contents entry.
+- **Contents** lists every `##` heading and each box's summary: in the sidebar on wide screens, and in the **Contents** menu in the top bar on every screen size.
 - **My current** (top bar) shows one card per ladder with its current level. It's built automatically from the ladders.
 - **YouTube and Vimeo links** open in a popup player. A start time in the link, like `?t=1m15s` or `#t=26s`, is kept. Direct image links (`.jpg`, `.png`) open in the same popup.
 - **A line break inside a paragraph** is kept as a line break.
@@ -41,7 +42,7 @@ Use the local server, not the `dist/index.html` file opened directly. YouTube em
 |---|---|
 | `BodyweightProgressionExercises.md` | The content. This is the only file you need to edit. |
 | `build.mjs` | Turns the Markdown into `dist/`. Uses only Node's built-in modules. |
-| `template.html` | Page layout, styles and scripts (filter, video popup, install button). |
+| `template.html` | Page layout, styles and scripts (contents menu, video popup, install button). |
 | `sw.template.js` | Service worker for offline use. Its cache version changes with each build. |
 | `public/` | Manifest and icons, copied into `dist/` as-is. |
 | `scripts/make-icons.mjs` | Redraws the icons in `public/icons/` (`npm run icons`). |
