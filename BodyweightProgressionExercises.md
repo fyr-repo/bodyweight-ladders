@@ -6,7 +6,10 @@ Built mainly on the r/bodyweightfitness Recommended Routine (RR), with gaps fill
 
 **Tiers:** B = Beginner · I = Intermediate · A = Advanced · E = Elite
 
-## The idea behind the ladders
+<details>
+<summary>How to use the ladders</summary>
+
+### The idea behind the ladders
 
 Your bodyweight is a constant. You can't add plates to it the way you would to a barbell, so you get stronger by making the exercise harder instead.
 
@@ -15,9 +18,6 @@ Your bodyweight is a constant. You can't add plates to it the way you would to a
 - **A ladder for each muscle group.** Climbing every ladder trains the whole body evenly, and the tiers show how far each one goes, from Beginner to Elite.
 
 Master a level, then move up one. That's how you keep getting stronger with nothing but your own body.
-
-<details>
-<summary>How to use the ladders</summary>
 
 ### Reps rule: start, add reps, move up
 
