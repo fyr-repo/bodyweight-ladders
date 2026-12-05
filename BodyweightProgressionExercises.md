@@ -52,6 +52,7 @@ The same idea, measured in seconds. Start with the hardest hold you can keep for
 - Jump rope
 - Towel
 - Ab wheel (optional)
+- Kettlebell (optional, one bell, for ladder 14)
 
 Load-test chairs, tables and bars before putting your full weight on them.
 
@@ -61,7 +62,7 @@ Load-test chairs, tables and bars before putting your full weight on them.
 
 | Muscle group | Ladders |
 |---|---|
-| Chest | 1, 3 |
+| Chest | 1, 3 (+ scapular push-up accessory in 1) |
 | Shoulders | 2 (+ lateral raise accessory) |
 | Triceps | 1, 2, 3 (+ triceps accessory in 3) |
 | Lats & biceps | 4 (+ biceps accessory) |
@@ -69,8 +70,11 @@ Load-test chairs, tables and bars before putting your full weight on them.
 | Quads | 6 |
 | Hamstrings & glutes | 7 |
 | Calves & shins | 8 |
-| Abs, obliques & lower back | 9–11 |
+| Abs, obliques & lower back | 9–11 (+ cat-cow in 11) |
 | Forearms & grip | 4 (+ grip accessory) |
+| Neck | 12 |
+| Pelvic floor | 13 |
+| Full body (kettlebell) | 14 |
 | Wrists | Warm-up |
 | Heart & lungs | Cardio |
 
@@ -91,6 +95,7 @@ Load-test chairs, tables and bars before putting your full weight on them.
 - [Low- vs high-load hypertrophy meta-analysis (Schoenfeld 2017)](https://pubmed.ncbi.nlm.nih.gov/28834797/)
 - [Load effects network meta-analysis (Lopez 2021)](https://pubmed.ncbi.nlm.nih.gov/33433148/)
 - [WHO 2020 physical activity guidelines](https://pmc.ncbi.nlm.nih.gov/articles/7719906/)
+- [NHS: how to help a weak bladder (pelvic floor exercises)](https://www.nhs.uk/conditions/urinary-incontinence/10-ways-to-stop-leaks/)
 
 </details>
 
@@ -180,6 +185,10 @@ Do a set number of reps at the start of every minute for 10 minutes. Add 1 rep p
 | 10 | E | One-arm push-up | 3×5/side, then add a backpack | [video](https://www.youtube.com/watch?v=xvOoZ3SbKCw) · [walkthrough](https://medium.com/@thesimonboulter/the-one-arm-push-up-48ebc2705622) |
 
 Illustrated chart of the whole push-up family: [Darebee push-ups guide](https://darebee.com/fitness/pushups-guide.html)
+
+| Accessory | Exercise | Target | Demo |
+|---|---|---|---|
+| Serratus / shoulder blades | Scapular push-up (wall → incline → floor) | 3×10–15 | [video](https://www.youtube.com/watch?v=LeMk15TN0No) · [physio walkthrough](https://www.youtube.com/watch?v=MN2X1cpFjqc) |
 
 ---
 
@@ -373,3 +382,56 @@ Demos: [L-sit progression video](https://www.youtube.com/watch?v=HxDP7SqggpI) ·
 | 1 | B | Superman / arch hold | 3×30s | [video](https://www.youtube.com/watch?v=LZoWdePF1NQ) |
 | 2 | I | Reverse hyperextension (hips on table or bed edge) | 3×8–12 | [video](https://www.youtube.com/watch?v=ZeRsNzFcQLQ) |
 | 3 | A | Reverse hyper + dumbbell between feet | 3×8–12 | [video](https://www.youtube.com/watch?v=ZeRsNzFcQLQ) |
+| — | All | Cat-cow (on all fours: slowly round, then arch your spine) | 10 slow reps, before or between sets | [video](https://www.youtube.com/watch?v=KzM3QWeajwA) |
+
+---
+
+## 12. Neck: neck curls
+
+Go slowly and never jerk or bounce your head. Stop at any pain, dizziness, tingling or numbness.
+Neck curls train the front of the neck. Balance them with the extension and side raises at the bottom of the table.
+
+| Lvl | Tier | Exercise | Move up when | Demo |
+|---|---|---|---|---|
+| 1 | B | Neck isometrics (press a hand into your forehead, back of head and each side; head stays still, gentle pressure) | 3×30s each way | [video](https://www.youtube.com/watch?v=fF8Hhf6Z9PY) |
+| 2 | B | Lying neck curl (on your back: tuck chin, lift head) | 3×15–20 | [video](https://www.youtube.com/watch?v=lRKWP2LzCmw) |
+| 3 | I | Neck curl off a bed or bench edge (head hanging, full range) | 3×15–20 | [video](https://www.youtube.com/watch?v=RHhaq5q7_mM) |
+| 4 | A | Weighted neck curl (folded towel + plate or dumbbell on forehead) | 3×15–20, then add weight | [video](https://www.youtube.com/watch?v=o78kjeBJUBQ) · [coach demo](https://www.youtube.com/watch?v=mb6P_cIINmw) |
+| — | All | Neck extension and side neck raises (face down / on your side off a bed edge) | 3×15–20 | [extension](https://www.youtube.com/watch?v=ulqr3U7o_fs) · [weighted extension](https://www.youtube.com/watch?v=pBHatm9Ex6w) · [side raise](https://www.youtube.com/watch?v=JGOIueLRzw0) |
+
+---
+
+## 13. Pelvic floor: Kegels
+
+For everyone. Find the muscles by imagining you're stopping a wee and holding in wind at the same time: squeeze and lift. Don't practise by stopping your urine flow.
+Breathe normally, and keep your buttocks, thighs and stomach relaxed.
+Unlike the other ladders, do this **every day, about 3 times a day**. Hold time sets the level: move up when you can do all 10 holds with full relaxation between them.
+See a pelvic health physiotherapist if you have pain, leaking that doesn't improve, or you're pregnant or have recently given birth.
+Beginner guides: [for women](https://www.youtube.com/watch?v=Wjb20SXIvA4) · [for men](https://www.youtube.com/watch?v=MJ7EfGu03-0) · [NHS advice](https://www.nhs.uk/conditions/urinary-incontinence/10-ways-to-stop-leaks/)
+
+| Lvl | Tier | Exercise | Move up when | Demo |
+|---|---|---|---|---|
+| 1 | B | Lying Kegel (on your back, knees bent): squeeze and lift, hold 3s, relax 3s | 10 reps, 3× a day | [video](https://www.youtube.com/watch?v=V_b-1tlDjDA) |
+| 2 | B | Seated Kegel: hold 5s, relax 5s | 10 reps, 3× a day | [positions (women)](https://www.youtube.com/watch?v=a_AnwwJaMfg) · [positions (men)](https://www.youtube.com/watch?v=09z95kzcgG8) |
+| 3 | I | Standing Kegel: hold 10s, relax 10s | 10 reps, 3× a day | [positions (women)](https://www.youtube.com/watch?v=a_AnwwJaMfg) · [positions (men)](https://www.youtube.com/watch?v=09z95kzcgG8) |
+| 4 | I | Long holds + quick flicks (after the 10s holds, 10 quick 1s squeezes) | 10 + 10, 3× a day | [video](https://www.youtube.com/watch?v=n6z88aU1dMw) |
+| 5 | A | The Knack: squeeze before and during coughs, sneezes, lifts, jumps and squats | Happens without thinking; no leaks during exercise | [guide](https://brooksrehab.org/blog/the-knack-technique-how-to-prevent-urinary-leakage/) |
+
+---
+
+## 14. Full body: kettlebell (one bell)
+
+One bell is enough. Start with a bell you can goblet squat 10 times with good form. Learn the hip hinge (ladder 7) before you swing.
+Use a lighter bell for presses and get-ups at first. For get-ups, you can practise with a shoe balanced on your fist.
+Swings use more, shorter sets: 10 sets of 10, resting as long as you need. At a level's target, either move up a level or use the next bell size.
+
+| Lvl | Tier | Exercise | Move up when | Demo |
+|---|---|---|---|---|
+| 1 | B | Kettlebell deadlift | 3×10 | [video](https://www.youtube.com/watch?v=9eVB3V3YFcg) |
+| 2 | B | Goblet squat | 3×8–12 | [video](https://www.youtube.com/watch?v=aNDUbH_Uv4g) |
+| 3 | I | Two-hand swing | 10×10 | [video](https://www.youtube.com/watch?v=YgHEOi5P6m0) · [common mistakes](https://www.youtube.com/watch?v=YNwvx12oV2M) |
+| 4 | I | One-arm swing (switch hands each set) | 10×10 | [Pavel Tsatsouline](https://www.youtube.com/watch?v=BXrXhyudA80) · [beginner tutorial](https://www.youtube.com/watch?v=rH8JTfOflgI) |
+| 5 | I | Kettlebell clean | 3×8/side | [video](https://www.youtube.com/watch?v=rndZDA3vUnU) · [beginner steps](https://www.youtube.com/watch?v=ZJuFcYWgHdQ) |
+| 6 | A | Clean and press | 3×5–8/side | [video](https://www.youtube.com/watch?v=LfBaSjDt4QA) · [walkthrough](https://www.youtube.com/watch?v=lbuIHb_C4FU) |
+| 7 | A | Turkish get-up | 5/side, alternating, within 10 min | [step by step](https://www.youtube.com/watch?v=UpRaW-1aKD4) · [mistake fixes](https://www.youtube.com/watch?v=9wgMg4UULSY) |
+| 8 | E | Kettlebell snatch | 3×8/side, then a heavier bell | [progressions](https://www.youtube.com/watch?v=XHlXPW8R3OU) · [Mark Wildman](https://www.youtube.com/watch?v=3HEmUyLYjjc) |
